@@ -15,10 +15,13 @@ type RPCbody struct {
 	Params  []any  `json:"params"`
 }
 
-func main() {
+type RPCresponse struct {
+	Result json.RawMessage `json:"result"`
+	Error  json.RawMessage `json:"error"`
+	Id     string          `json:"id"`
+}
 
-	//bytesObj := []byte(`{"jsonrpc":"1.0","id":"curltest","method":"getmempoolinfo","params":[]}`)
-	//body := bytes.NewBuffer(bytesObj)
+func main() {
 
 	payload := RPCbody{
 		Version: "1.0",
@@ -51,13 +54,21 @@ func main() {
 
 	b, _ := io.ReadAll(resp.Body)
 
-	var prettyJSON bytes.Buffer
-
-	error := json.Indent(&prettyJSON, b, "", "    ")
-	if error != nil {
-		fmt.Println(error)
+	var r RPCresponse
+	if err := json.Unmarshal(b, &r); err != nil {
+		fmt.Println(err)
 	}
 
-	fmt.Println(prettyJSON.String())
+	var s string
+	if err := json.Unmarshal(r.Result, &s); err == nil {
+		fmt.Println(s)
+	} else {
+		var prettyJSON bytes.Buffer
+		error := json.Indent(&prettyJSON, r.Result, "", "    ")
+		if error != nil {
+			fmt.Println(error)
+		}
+		fmt.Println(prettyJSON.String())
+	}
 
 }
