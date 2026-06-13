@@ -5,7 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
+	"os"
+
+	"github.com/joho/godotenv"
 )
 
 type RPCbody struct {
@@ -23,6 +27,15 @@ type RPCresponse struct {
 
 func main() {
 
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatal("Error loading .env file")
+	}
+
+	user := os.Getenv("USER")
+	password := os.Getenv("PASSWORD")
+	url := os.Getenv("URL")
+
 	payload := RPCbody{
 		Version: "1.0",
 		Id:      "curlTest",
@@ -37,12 +50,12 @@ func main() {
 
 	body := bytes.NewBuffer(jsonData)
 
-	req, err := http.NewRequest("POST", "url", body)
+	req, err := http.NewRequest("POST", url, body)
 	if err != nil {
 		fmt.Println(err)
 	}
 
-	req.SetBasicAuth("user", "password")
+	req.SetBasicAuth(user, password)
 	req.Header.Add("content-type", "application/json")
 
 	resp, err := http.DefaultClient.Do(req)
