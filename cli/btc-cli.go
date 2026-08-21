@@ -39,20 +39,20 @@ func main() {
 	payload := RPCbody{
 		Version: "1.0",
 		Id:      "curlTest",
-		Method:  "help",
+		Method:  "getmempoolinfo",
 		Params:  []any{},
 	}
 
 	jsonData, err := json.Marshal(payload)
 	if err != nil {
-		fmt.Println(err)
+		log.Fatal(err)
 	}
 
 	body := bytes.NewBuffer(jsonData)
 
 	req, err := http.NewRequest("POST", url, body)
 	if err != nil {
-		fmt.Println(err)
+		log.Fatal(err)
 	}
 
 	req.SetBasicAuth(user, password)
@@ -60,7 +60,7 @@ func main() {
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		fmt.Println(err)
+		log.Fatal(err)
 	}
 
 	defer resp.Body.Close()
@@ -69,17 +69,17 @@ func main() {
 
 	var r RPCresponse
 	if err := json.Unmarshal(b, &r); err != nil {
-		fmt.Println(err)
+		log.Fatal(err)
 	}
 
 	var s string
 	if err := json.Unmarshal(r.Result, &s); err == nil {
-		fmt.Println(s)
+		log.Fatal(s)
 	} else {
 		var prettyJSON bytes.Buffer
 		error := json.Indent(&prettyJSON, r.Result, "", "    ")
 		if error != nil {
-			fmt.Println(error)
+			log.Fatal(error)
 		}
 		fmt.Println(prettyJSON.String())
 	}
