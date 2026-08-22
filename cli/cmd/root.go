@@ -49,7 +49,7 @@ Run "bitcoin-cli shell" for an interactive session with command history.`,
 
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if len(args) == 0 {
-			return cmd.Help()
+			return runShell(cmd, nil)
 		}
 
 		client, err := clientFromFlags()
